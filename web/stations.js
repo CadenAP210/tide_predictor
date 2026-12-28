@@ -24,7 +24,7 @@ async function getJson(url) {
 function dataUrl(station, product, year, extra = {}) {
   const query = new URLSearchParams({
     product,
-    application: "math_projects_tides",
+    application: "tide_predictor",
     station,
     begin_date: `${year}0101`,
     end_date: `${year}1231`,
@@ -67,7 +67,7 @@ async function weatherYear(id, year) {
 function recentUrl(id, product, hours, extra = {}) {
   const query = new URLSearchParams({
     product,
-    application: "math_projects_tides",
+    application: "tide_predictor",
     station: id,
     range: String(hours),
     datum: "MLLW",
@@ -184,5 +184,33 @@ export async function loadStation(id, onProgress = () => {}) {
       noaa_mm: toGrid(predictions.predictions ?? [], last),
       ...weather[3],
     },
+  };
+}
+
+/** Open-Meteo's hourly forecast for a point: two weeks of past hours (to spin up the surge
+ * model's slow filters) and four days ahead. Wind in m/s, direction it blows from, MSL pressure in hPa. */
+export async function loadWeatherForecast(lat, lng) {
+  const query = new URLSearchParams({
+    latitude: lat.toFixed(4),
+    longitude: lng.toFixed(4),
+    hourly: "wind_speed_10m,wind_direction_10m,pressure_msl",
+    wind_speed_unit: "ms",
+    timezone: "GMT",
+    past_days: "14",
+    forecast_days: "4",
+  });
+  let response;
+  try {
+    response = await fetch(`https://api.open-meteo.com/v1/forecast?${query}`);
+  } catch {
+    throw new Error("The weather forecast didn't load.");
+  }
+  if (!response.ok) throw new Error(`The weather service answered ${response.status}.`);
+  const h = (await response.json()).hourly;
+  return {
+    hours: h.time.map((t) => Date.parse(`${t}:00Z`) / 3_600_000),
+    speed: h.wind_speed_10m,
+    direction: h.wind_direction_10m,
+    pressure: h.pressure_msl,
   };
 }

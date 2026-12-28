@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import ssl
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -18,8 +20,9 @@ from tides.timeutil import parse_noaa_times
 
 DATA_API = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
 META_API = "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations"
+TRENDS_API = "https://api.tidesandcurrents.noaa.gov/dpapi/prod/webapi/product/sealvltrends.json"
 DATUM = "MLLW"
-APPLICATION = "math_projects_tides"
+APPLICATION = "tide_predictor"
 
 
 def _context() -> ssl.SSLContext:
@@ -35,10 +38,24 @@ def _context() -> ssl.SSLContext:
 def _get_json(url: str, cache: Path | None) -> dict:
     if cache is not None and cache.exists():
         return json.loads(cache.read_text())
-    with urllib.request.urlopen(url, context=_context(), timeout=60) as response:
-        payload = json.loads(response.read())
+    delay = 15.0
+    for attempt in range(7):
+        try:
+            with urllib.request.urlopen(url, context=_context(), timeout=60) as response:
+                payload = json.loads(response.read())
+            break
+        except urllib.error.HTTPError as err:
+            # NOAA answers 403/429 when asked too quickly; back off and retry.
+            if err.code in (403, 429, 502, 503, 504) and attempt < 6:
+                time.sleep(delay)
+                delay = min(delay * 2, 600)
+                continue
+            raise
     if "error" in payload:
-        raise RuntimeError(f"NOAA: {payload['error'].get('message', payload['error'])}")
+        message = str(payload["error"].get("message", payload["error"]))
+        if "no data" not in message.lower():
+            raise RuntimeError(f"NOAA: {message}")
+        payload = {"data": [], "predictions": [], "empty": message}  # cache the absence too
     if cache is not None:
         cache.parent.mkdir(parents=True, exist_ok=True)
         partial = cache.with_suffix(".part")
@@ -137,3 +154,83 @@ def flood_levels(station: str, cache_dir: Path | None = None) -> dict:
     """NWS and NOS flood thresholds, in metres above the station datum (STND)."""
     cache = cache_dir / f"{station}_floodlevels.json" if cache_dir else None
     return _get_json(f"{META_API}/{station}/floodlevels.json?units=metric", cache)
+
+
+def _datagetter_range(station: str, product: str, begin: str, end: str, datum: str = DATUM, **extra) -> str:
+    query = {
+        "product": product, "application": APPLICATION, "station": station, "begin_date": begin,
+        "end_date": end, "datum": datum, "time_zone": "gmt", "units": "metric", "format": "json", **extra,
+    }
+    return f"{DATA_API}?{urllib.parse.urlencode(query)}"
+
+
+def water_level_stations(cache_dir: Path | None = None) -> list[dict]:
+    """Every NOAA water-level gauge on the open coast (tidal, not Great Lakes)."""
+    cache = cache_dir / "stations.json" if cache_dir else None
+    rows = _get_json(f"{META_API}.json?type=waterlevels&expand=floodlevels", cache)["stations"]
+    out = []
+    for s in rows:
+        if not s.get("tidal") or s.get("greatlakes"):
+            continue
+        out.append({"id": s["id"], "name": s["name"], "state": s.get("state", ""), "lat": s["lat"], "lng": s["lng"],
+                    "utc_offset": s.get("timezonecorr")})
+    return out
+
+
+def sea_level_trends(cache_dir: Path | None = None) -> dict[str, dict]:
+    """NOAA's published linear sea-level trends for US stations, keyed by station id (mm/yr)."""
+    cache = cache_dir / "sealvltrends.json" if cache_dir else None
+    rows = _get_json(f"{TRENDS_API}?affil=US", cache)["SeaLvlTrends"]
+    out = {}
+    for r in rows:
+        if r.get("trend") is None:
+            continue
+        per_decade = 25.4 if r.get("trendUnits", "").startswith("inches") else 1.0
+        out[r["stationId"]] = {
+            "trend_mm_yr": r["trend"] * per_decade / 10.0,
+            "trend_err_mm_yr": (r.get("trendError") or float("nan")) * per_decade / 10.0,
+            "start": r.get("startDate"), "end": r.get("endDate"), "type": r.get("trendType"),
+            "events": [e.get("eventType") for e in r.get("events") or []],
+        }
+    return out
+
+
+def monthly_means(station: str, cache_dir: Path | None = None, first_year: int = 1850, last_year: int = 2026) -> list[dict]:
+    """Monthly mean sea level relative to the station's MSL datum: [{year, month, msl, highest}]."""
+    cache = cache_dir / f"{station}_monthly.json" if cache_dir else None
+    url = _datagetter_range(station, "monthly_mean", f"{first_year}0101", f"{last_year}1231", datum="MSL")
+    try:
+        rows = _get_json(url, cache).get("data", [])
+    except RuntimeError:
+        rows = []
+        if cache is not None:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps({"data": []}))
+    out = []
+    for r in rows:
+        if r.get("MSL") in (None, ""):
+            continue
+        out.append({"year": int(r["year"]), "month": int(r["month"]), "msl": float(r["MSL"]),
+                    "highest": float(r["highest"]) if r.get("highest") not in (None, "") else None})
+    return out
+
+
+def daily_max(station: str, decade: int, cache_dir: Path | None = None) -> dict[str, float]:
+    """Highest hourly water level each UTC day (m above MLLW) for the ten years starting ``decade``."""
+    cache = cache_dir / f"{station}_dailymax_{decade}.json" if cache_dir else None
+    url = _datagetter_range(station, "daily_max_min", f"{decade}0101", f"{decade + 9}1231")
+    try:
+        payload = _get_json(url, cache)
+    except RuntimeError:
+        payload = {"data": []}
+        if cache is not None:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps(payload))
+    out = {}
+    for block in payload.get("data", []):
+        for r in block.get("dailyMaxHourly", []):
+            v = r.get("valueHourly")
+            if v is None or v == "" or (r.get("pcCompleteHourly") or 0) < 75:
+                continue
+            out[r["dateHourly"]] = float(v)
+    return out

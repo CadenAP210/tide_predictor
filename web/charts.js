@@ -1,7 +1,7 @@
-/* Canvas charts in the nautical-chart style. x values are hours since 1970 UTC;
+/* Canvas charts for the console. x values are hours since 1970 UTC;
  * y values are metres, converted to the display unit at draw time. */
 
-import { cssColor, fitCanvas, hexToRgb } from "../../shared/ui.js";
+import { cssColor, fitCanvas, hexToRgb } from "./shared/ui.js";
 import { midnightsBetween } from "./time.js";
 
 export const UNITS = {
@@ -14,21 +14,16 @@ export function formatHeight(metres, units) {
   return `${(metres * u.scale).toFixed(u.digits).replace("-", "−")} ${u.label}`;
 }
 
-/** Finer format for constituent amplitudes and model terms, which differ by millimetres. */
-export function formatAmplitude(metres, units) {
-  const text = units === "ft" ? `${(metres * 3.28084).toFixed(3)} ft` : `${(metres * 100).toFixed(1)} cm`;
-  return text.replace("-", "−");
-}
-
-const FLOOD_LABELS = { minor: "Minor flooding", moderate: "Moderate", major: "Major" };
+const FLOOD_LABELS = { minor: "Flood stage", moderate: "Moderate", major: "Major" };
 
 function rgba(token, alpha) {
   const [r, g, b] = hexToRgb(cssColor(token));
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-const textFont = (size = 12, weight = 500) => `${weight} ${size}px system-ui, sans-serif`;
-const soundingFont = (size = 13) => `italic 600 ${size}px system-ui, sans-serif`;
+const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+const textFont = (size = 12, weight = 400) => `${weight} ${size}px ${MONO}`;
+const soundingFont = (size = 13) => `600 ${size}px ${MONO}`;
 
 function niceStep(span, target) {
   const raw = span / target;
@@ -52,7 +47,7 @@ function extent(arrays, pad = 0.08, extra = []) {
   return [lo - span * pad, hi + span * pad];
 }
 
-function frame(canvas, { x0, x1, y0, y1, units, fmt, zone, gutter = 46, bottom = 26, top = 12, days = true }) {
+function frame(canvas, { x0, x1, y0, y1, units, fmt, zone, gutter = 46, bottom = 26, top = 22, days = true }) {
   const { ctx, width, height } = fitCanvas(canvas);
   const u = UNITS[units];
   const left = gutter;
@@ -145,37 +140,25 @@ function floodLines(f, levels, units, which = ["minor", "moderate", "major"]) {
   }
 }
 
-/** Water under a curve, tinted in depth bands with a contour at each band edge, as on a chart. */
-function bandedWater(f, start, step, values, units) {
-  const { ctx, X, Y, bottom, left, right } = f;
-  const finite = values.filter((v) => v !== null);
-  if (!finite.length) return;
+/** Water under a curve: a flat tint fading toward the baseline. */
+function bandedWater(f, start, step, values) {
+  const { ctx, X, Y, bottom, top } = f;
+  if (!values.some((v) => v !== null)) return;
   const x1 = start + (values.length - 1) * step;
   ctx.save();
   trace(ctx, start, step, values, X, Y);
   ctx.lineTo(X(x1), bottom);
   ctx.lineTo(X(start), bottom);
   ctx.closePath();
-  ctx.clip();
-  const band = UNITS[units].band;
-  const lowest = Math.floor(Math.min(...finite) / band) - 3;
-  const highest = Math.ceil(Math.max(...finite) / band) + 1;
-  for (let k = lowest; k <= highest; k++) {
-    const yTop = Y((k + 1) * band);
-    const yBot = Y(k * band);
-    ctx.fillStyle = k % 2 === 0 ? cssColor("--shoal") : rgba("--shoal-2", 0.7);
-    ctx.fillRect(left, yTop, right - left, yBot - yTop);
-    ctx.strokeStyle = rgba("--sea", 0.35);
-    ctx.lineWidth = 0.75;
-    ctx.beginPath();
-    ctx.moveTo(left, Math.round(yBot) + 0.5);
-    ctx.lineTo(right, Math.round(yBot) + 0.5);
-    ctx.stroke();
-  }
+  const g = ctx.createLinearGradient(0, top, 0, bottom);
+  g.addColorStop(0, rgba("--sea", 0.22));
+  g.addColorStop(1, rgba("--sea", 0.03));
+  ctx.fillStyle = g;
+  ctx.fill();
   ctx.restore();
 }
 
-/** The hero: the water level as a chart, with highs and lows set as soundings. */
+/** The tide chart, with each high and low labelled. */
 export function drawTide(canvas, curve, { units, fmt, zone, now, levels }) {
   const x0 = curve.start;
   const x1 = curve.start + (curve.height.length - 1) * curve.step;
@@ -257,7 +240,7 @@ export function drawOutlook(canvas, outlook, { units, fmt, zone }) {
 
   if (lv) {
     const y = Math.max(f.top, Y(lv.minor));
-    ctx.fillStyle = rgba("--official", 0.08);
+    ctx.fillStyle = rgba("--official", 0.07);
     ctx.fillRect(f.left, f.top, f.right - f.left, y - f.top);
   }
   bandedWater(f, outlook.start, outlook.step, outlook.total, units);
@@ -280,96 +263,19 @@ export function drawOutlook(canvas, outlook, { units, fmt, zone }) {
     ctx.arc(X(h.t), Y(h.height), over ? 5 : 3.5, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.font = textFont(11);
-  ctx.fillStyle = cssColor("--ink-soft");
+  // Legend above the plot at the left, beside the unit (flood labels sit at the right).
+  ctx.font = `400 11px system-ui, -apple-system, "Segoe UI", sans-serif`;
   ctx.textAlign = "left";
-  ctx.textBaseline = "bottom";
-  ctx.fillText("dotted: tide alone", f.left + 6, f.bottom - 4);
-}
-
-/** Several series against time. */
-export function drawSeries(canvas, series, { x0, x1, units, fmt, zone, pad = 0.1, zeroLine = false, marks = [] }) {
-  const inWindow = series.map((s) => {
-    const i0 = Math.max(0, Math.floor((x0 - s.start) / s.step));
-    const i1 = Math.min(s.values.length, Math.ceil((x1 - s.start) / s.step) + 1);
-    return { ...s, i0, slice: s.values.slice(i0, i1) };
-  });
-  const [y0, y1] = extent(
-    inWindow.map((s) => s.slice),
-    pad,
-  );
-  const long = x1 - x0 >= 24 * 40;
-  const f = frame(canvas, { x0, x1, y0, y1, units, fmt, zone, days: !long });
-  const { ctx, X, Y } = f;
-
-  if (long) {
-    ctx.font = textFont(11);
-    ctx.fillStyle = cssColor("--ink-soft");
-    ctx.textBaseline = "top";
-    ctx.textAlign = "left";
-    const month = new Intl.DateTimeFormat(undefined, { timeZone: zone, month: "short" });
-    let previous = "";
-    for (let h = x0; h <= x1; h += 24) {
-      const name = month.format(h * 3_600_000);
-      if (name !== previous) {
-        if (previous) {
-          const x = Math.round(X(h)) + 0.5;
-          ctx.strokeStyle = cssColor("--rule");
-          ctx.beginPath();
-          ctx.moveTo(x, f.top);
-          ctx.lineTo(x, f.bottom);
-          ctx.stroke();
-          ctx.fillText(name, x + 4, f.bottom + 7);
-        }
-        previous = name;
-      }
-    }
-  }
-  for (const m of marks) {
-    ctx.fillStyle = cssColor("--shoal");
-    ctx.fillRect(X(m.from), f.top, Math.max(3, X(m.to) - X(m.from)), f.bottom - f.top);
-  }
-  if (zeroLine) {
-    ctx.strokeStyle = cssColor("--ink-soft");
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(f.left, Math.round(Y(0)) + 0.5);
-    ctx.lineTo(f.right, Math.round(Y(0)) + 0.5);
-    ctx.stroke();
-  }
-  for (const s of inWindow) {
-    ctx.save();
-    ctx.globalAlpha = s.alpha ?? 1;
-    ctx.strokeStyle = cssColor(s.color);
-    ctx.lineWidth = s.width ?? 1.5;
-    ctx.setLineDash(s.dash ?? []);
-    ctx.lineJoin = "round";
-    trace(ctx, s.start + s.i0 * s.step, s.step, s.slice, X, Y);
-    ctx.stroke();
-    ctx.restore();
-  }
-  return f;
-}
-
-/** A small trace for one constituent, on a shared vertical scale. */
-export function drawSpark(canvas, values, scale, on) {
-  const { ctx, width, height } = fitCanvas(canvas);
-  ctx.clearRect(0, 0, width, height);
-  const mid = height / 2;
-  ctx.strokeStyle = cssColor("--rule");
-  ctx.lineWidth = 1;
+  ctx.textBaseline = "middle";
+  const ly = 9;
+  ctx.strokeStyle = cssColor("--ink-soft");
+  ctx.lineWidth = 1.25;
+  ctx.setLineDash([3, 3]);
   ctx.beginPath();
-  ctx.moveTo(0, Math.round(mid) + 0.5);
-  ctx.lineTo(width, Math.round(mid) + 0.5);
+  ctx.moveTo(f.left + 4, ly);
+  ctx.lineTo(f.left + 24, ly);
   ctx.stroke();
-  ctx.strokeStyle = cssColor(on ? "--sea" : "--ink-soft");
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  values.forEach((v, i) => {
-    const x = (i / (values.length - 1)) * width;
-    const y = mid - (v / scale) * (height / 2 - 3);
-    if (i) ctx.lineTo(x, y);
-    else ctx.moveTo(x, y);
-  });
-  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = cssColor("--ink-soft");
+  ctx.fillText("Tide only", f.left + 30, ly);
 }

@@ -17,6 +17,7 @@ from tides.flood import FloodLevels, classify, daily_persistence, score_alerts
 from tides.harmonic import TideModel, fit_auto, rayleigh_select
 from tides.surge import surge_events
 from tides.timeutil import parse_noaa_times
+from tides.surge_ml import rich_features
 from tides.weather import SurgeModel
 
 ANOMALY_WINDOW = 24.0  # hours of recent unexplained water level carried into the forecast
@@ -328,7 +329,62 @@ def nowcast(hours: list, heights: list, wind: dict | None = None) -> dict:
             "latest": {"t": float(t[np.isfinite(h)][-1]), "h": _clean(float(h[np.isfinite(h)][-1]))}, **now}
 
 
-API = {f.__name__: f for f in (load, fit, curve, hindcast, rayleigh, surge_info, outlook, nowcast)}
+def forecast_outlook(start: float, hours: float, weather: dict, coefficients: list, gauge: dict,
+                     kind: str = "rich") -> dict:
+    """Total water ahead from a real weather forecast and the station's trained surge model.
+
+    ``weather`` is Open-Meteo's hourly forecast with two weeks of past hours first, so the
+    model's slow filters are already spun up. ``gauge`` is the last few days of measured
+    level. The bias is what the tide plus modelled surge missed over the last day; it carries
+    slow ocean anomalies forward and also absorbs any datum difference between the live fit
+    and the model's training fit.
+    """
+    model, levels = STATE["model"], STATE["levels"]
+    wt = np.asarray(weather["hours"], dtype=np.float64)
+    wx = [np.asarray([np.nan if v is None else v for v in weather[k]], dtype=np.float64)
+          for k in ("speed", "direction", "pressure")]
+    features = rich_features(wt, *wx) if kind == "rich" else SurgeModel(coefficients=None).features(*wx)
+    surge_w = features @ np.asarray(coefficients, dtype=np.float64)
+
+    gt = np.asarray(gauge["hours"], dtype=np.float64)
+    gh = np.asarray([np.nan if v is None else v for v in gauge["heights"]], dtype=np.float64)
+    miss = gh - model.predict(gt) - np.interp(gt, wt, surge_w, left=np.nan, right=np.nan)
+    recent = (gt >= np.nanmax(gt[np.isfinite(gh)]) - ANOMALY_WINDOW) & np.isfinite(miss)
+    bias = float(miss[recent].mean()) if recent.any() else 0.0
+
+    step = max(hours / MAX_CURVE_POINTS, 0.1)
+    t = np.arange(start, start + hours + step / 2, step)
+    surge_t = np.interp(t, wt, surge_w)
+    tide = model.predict(t)
+    total = tide + surge_t + bias
+    highs = []
+    for et, eh, kind in find_extrema(model, start, start + hours):
+        if kind != "H":
+            continue
+        s = float(np.interp(et, wt, surge_w))
+        height = eh + s + bias
+        highs.append({
+            "t": round(et, 4), "tide": _clean(eh), "surge": _clean(s), "anomaly": _clean(bias),
+            "height": _clean(height), "level": classify(height, levels) if levels else "unknown",
+        })
+    ahead = (wt >= start) & (wt <= start + hours)
+    gust = int(np.nanargmax(np.where(ahead, wx[0], np.nan))) if ahead.any() else None
+    return {
+        "start": start,
+        "step": step,
+        "tide": [_clean(v) for v in tide],
+        "total": [_clean(v) for v in total],
+        "highs": highs,
+        "levels": levels.to_dict() if levels else None,
+        "surge_available": True,
+        "bias": _clean(bias),
+        "strongest": None if gust is None else {"t": float(wt[gust]), "speed": _clean(float(wx[0][gust]), 1),
+                                                "direction": _clean(float(wx[1][gust]), 0)},
+        "lowest_pressure": _clean(float(np.nanmin(np.where(ahead, wx[2], np.nan))), 1) if ahead.any() else None,
+    }
+
+
+API = {f.__name__: f for f in (load, fit, curve, hindcast, rayleigh, surge_info, outlook, nowcast, forecast_outlook)}
 
 
 def dispatch(name: str, args_json: str) -> str:

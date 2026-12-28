@@ -1,0 +1,343 @@
+/* Shared tokens for the project pages: the clean dark workbench used across
+ * Caden's project front ends. Two pen colours carry meaning across the pages:
+ * blue is a forward quantity (a value, a state, a prediction) and amber a
+ * backward or derived one (a gradient, an error, a correction). They stay
+ * distinguishable under common colour-vision deficiencies.
+ */
+
+:root {
+  --paper: #0d1117;
+  --surface: #151b23;
+  --raised: #1c232d;
+  --grid-minor: #161d26;
+  --grid-major: #1f2731;
+  --ink: #e6edf3;
+  --ink-soft: #8b96a3;
+  --rule: #262e39;
+  --rule-strong: #353f4c;
+  --forward: #6ca4f8;
+  --backward: #e3a13b;
+  --error: #f47067;
+  --focus: #6ca4f8;
+
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-math: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Type scale, ratio 1.25 from a 15px base */
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: 1.75rem;
+
+  /* Spacing on a 4px grid */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 16px;
+  --s4: 24px;
+  --s5: 40px;
+  --s6: 64px;
+
+  --radius-control: 6px;
+  --radius-panel: 6px;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+h1 {
+  font-size: var(--step-3);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: var(--step-2);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: var(--step-0);
+}
+
+p {
+  margin: 0;
+  max-width: 68ch;
+}
+
+a {
+  color: var(--ink);
+  text-decoration-color: var(--ink-soft);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-color: var(--forward);
+}
+
+::selection {
+  background: rgba(108, 164, 248, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.page {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-inline: 32px;
+  }
+}
+
+.math {
+  font-family: var(--font-math);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+/* ----- controls ----- */
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: #242c37;
+  border-color: #45505e;
+}
+
+.button--primary {
+  background: var(--forward);
+  border-color: var(--forward);
+  color: #061a38;
+  font-weight: 600;
+}
+
+.button--primary:hover:not(:disabled) {
+  background: #8db9fa;
+  border-color: #8db9fa;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+select {
+  min-height: 36px;
+  padding: 0 var(--s2);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+}
+
+input[type="range"] {
+  accent-color: var(--forward);
+  min-height: 32px;
+}
+
+/* Radio group drawn as a row of segments; the native inputs stay for keyboard and screen readers. */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segmented legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+
+.segmented label {
+  position: relative;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segmented span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.segmented input:hover + span {
+  color: var(--ink);
+}
+
+.segmented input:checked + span {
+  border-color: var(--rule-strong);
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ----- numeric tables ----- */
+
+.numbers {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--step--1);
+}
+
+.numbers th,
+.numbers td {
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.numbers thead th {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.numbers td.math {
+  text-align: right;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* ----- runtime status line ----- */
+
+.runtime {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.runtime::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+}
+
+.runtime[data-state="loading"]::before {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.runtime[data-state="ready"]::before {
+  background: var(--forward);
+}
+
+.runtime[data-state="failed"] {
+  color: var(--error);
+}
+
+.runtime[data-state="failed"]::before {
+  background: var(--error);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,473 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T04:48:44.408794+00:00",
+  "title": "Design System: Tide predictor",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#111317",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242528",
+          "#404246",
+          "#5f6166",
+          "#808287",
+          "#a3a5a9",
+          "#c7c9cd",
+          "#edeef1"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#171a1f",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232528",
+          "#3f4247",
+          "#5e6167",
+          "#7f8289",
+          "#a2a5aa",
+          "#c6c9ce",
+          "#eceef2"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#1f2329",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#232529",
+          "#3f4247",
+          "#5d6268",
+          "#7e838a",
+          "#a1a5ab",
+          "#c6c9ce",
+          "#eceff3"
+        ]
+      },
+      "hover": {
+        "role": "neutral",
+        "displayName": "Hover",
+        "canonical": "#242931",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252a",
+          "#3e4249",
+          "#5c626a",
+          "#7d838c",
+          "#a0a5ad",
+          "#c5c9d0",
+          "#ebeff4"
+        ]
+      },
+      "seam": {
+        "role": "neutral",
+        "displayName": "Seam",
+        "canonical": "#2a2f37",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252a",
+          "#3e4249",
+          "#5c626a",
+          "#7d838c",
+          "#a0a5ad",
+          "#c5c9d0",
+          "#ebeff4"
+        ]
+      },
+      "seam-strong": {
+        "role": "neutral",
+        "displayName": "Seam Strong",
+        "canonical": "#3b424c",
+        "tonalRamp": [
+          "#090b0f",
+          "#21252b",
+          "#3d424a",
+          "#5b626c",
+          "#7c838d",
+          "#9fa6af",
+          "#c4cad1",
+          "#eaeff5"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#e4e7eb",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5f6165",
+          "#808286",
+          "#a3a5a8",
+          "#c7c9cc",
+          "#edeef0"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#9ba4ae",
+        "tonalRamp": [
+          "#090b0f",
+          "#21262a",
+          "#3d4349",
+          "#5a626b",
+          "#7b838c",
+          "#9fa6ae",
+          "#c4cad0",
+          "#eaeff4"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Ink Faint",
+        "canonical": "#7f8893",
+        "tonalRamp": [
+          "#080b0f",
+          "#21252b",
+          "#3c434a",
+          "#5a626c",
+          "#7b838d",
+          "#9ea6af",
+          "#c4cad1",
+          "#eaeff5"
+        ]
+      },
+      "sea": {
+        "role": "primary",
+        "displayName": "Sea Blue",
+        "canonical": "#5fb0f0",
+        "tonalRamp": [
+          "#000c22",
+          "#002748",
+          "#004671",
+          "#15669d",
+          "#3e89c1",
+          "#6facdd",
+          "#9ecff9",
+          "#cdf4ff"
+        ]
+      },
+      "sea-bright": {
+        "role": "primary",
+        "displayName": "Sea Glint",
+        "canonical": "#86c4f4",
+        "tonalRamp": [
+          "#000c1d",
+          "#03283f",
+          "#184665",
+          "#2f668e",
+          "#5188b2",
+          "#7cabd0",
+          "#a8cfed",
+          "#d5f3ff"
+        ]
+      },
+      "sea-fill": {
+        "role": "primary",
+        "displayName": "Sea Fill",
+        "canonical": "#1b3a55",
+        "tonalRamp": [
+          "#020c17",
+          "#152737",
+          "#2d445a",
+          "#476480",
+          "#6786a3",
+          "#8ea8c2",
+          "#b6cce1",
+          "#dff1ff"
+        ]
+      },
+      "sea-ink": {
+        "role": "primary",
+        "displayName": "Deep Sea",
+        "canonical": "#071a2b",
+        "tonalRamp": [
+          "#050c13",
+          "#1b2632",
+          "#344453",
+          "#506477",
+          "#708599",
+          "#95a7b9",
+          "#bccbda",
+          "#e4f0fc"
+        ]
+      },
+      "near": {
+        "role": "state",
+        "displayName": "Near Amber",
+        "canonical": "#e2b04b",
+        "tonalRamp": [
+          "#180600",
+          "#381f00",
+          "#5c3a00",
+          "#835800",
+          "#a67a10",
+          "#c59f56",
+          "#e4c58b",
+          "#ffebbe"
+        ]
+      },
+      "near-tint": {
+        "role": "state",
+        "displayName": "Near Tint",
+        "canonical": "#2e2616",
+        "tonalRamp": [
+          "#0e0b05",
+          "#29241b",
+          "#484134",
+          "#696050",
+          "#8a8170",
+          "#aca495",
+          "#cfc8bc",
+          "#f3eee4"
+        ]
+      },
+      "flood": {
+        "role": "state",
+        "displayName": "Flood Red",
+        "canonical": "#f26b5f",
+        "tonalRamp": [
+          "#240000",
+          "#4d0003",
+          "#791815",
+          "#a8312b",
+          "#cf564c",
+          "#ec8277",
+          "#ffaea3",
+          "#ffdad0"
+        ]
+      },
+      "flood-tint": {
+        "role": "state",
+        "displayName": "Flood Tint",
+        "canonical": "#351b19",
+        "tonalRamp": [
+          "#130807",
+          "#31201e",
+          "#523b39",
+          "#765956",
+          "#987a77",
+          "#b99e9b",
+          "#dac3c0",
+          "#fceae8"
+        ]
+      },
+      "ok": {
+        "role": "state",
+        "displayName": "Ok Green",
+        "canonical": "#5cc28f",
+        "tonalRamp": [
+          "#001203",
+          "#003017",
+          "#00512f",
+          "#00744a",
+          "#38976a",
+          "#6db890",
+          "#9dd9b7",
+          "#cdfce0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Station name only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Brand and verdict line."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text, panel headings at 600, tabs at 500."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Meta, table cells, notes."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column heads, sort buttons, legends; sentence case."
+      },
+      "numeric": {
+        "displayName": "Numeric",
+        "purpose": "Every figure; tabular monospace."
+      }
+    },
+    "shadows": [
+      {
+        "name": "tooltip",
+        "value": "0 6px 18px rgba(0, 0, 0, 0.45)",
+        "purpose": "Floating chart tooltip only."
+      },
+      {
+        "name": "segment-inset",
+        "value": "inset 0 0 0 1px #3b424c",
+        "purpose": "Checked segmented option hairline."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-fade",
+        "value": "background-color 150ms ease-out, color 150ms ease-out",
+        "purpose": "Buttons, tabs, segments, list rows; only under prefers-reduced-motion: no-preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "480px"
+      },
+      {
+        "name": "stack",
+        "value": "820px"
+      },
+      {
+        "name": "narrow",
+        "value": "1180px"
+      }
+    ],
+    "chartSeries": {
+      "note": "History SVG charts use literal hex outside the token set.",
+      "linear": "#4c9ee0",
+      "quadratic": "#d4843a",
+      "nodal-sunny": "#55a3dd",
+      "storm": "#2f6c9e",
+      "axis": "#4a5361",
+      "crosshair": "#6b7480",
+      "land": "#20252c",
+      "coast": "#343b45"
+    },
+    "mapRamps": {
+      "sequential": [
+        "#17324a",
+        "#1d4f77",
+        "#2f74a6",
+        "#5a9fd1",
+        "#94c8ef",
+        "#d4ecfd"
+      ],
+      "diverging": [
+        "#2a9d8f",
+        "#6dbfb3",
+        "#5b6470",
+        "#e7b25a",
+        "#f08a3c",
+        "#e4572e"
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action; raised quiet block.",
+      "html": "<button class=\"ds-button\">Load gauge</button>",
+      "css": ":host{--bg:#111317;--panel:#171a1f;--raised:#1f2329;--hover:#242931;--seam:#2a2f37;--seam-strong:#3b424c;--ink:#e4e7eb;--ink-soft:#9ba4ae;--ink-faint:#7f8893;--sea:#5fb0f0;--sea-fill:#1b3a55;--near:#e2b04b;--near-tint:#2e2616;--flood:#f26b5f;--flood-tint:#351b19;--ok:#5cc28f;--focus:#5fb0f0;--radius:6px} .ds-button{min-height:32px;padding:0 14px;border:1px solid #3b424c;border-radius:6px;background:#1f2329;color:#e4e7eb;font:500 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;cursor:pointer;transition:background-color 150ms ease-out} .ds-button:hover{background:#242931;border-color:#4a525d} .ds-button:active{background:#2a2f37} .ds-button:focus-visible{outline:2px solid #5fb0f0;outline-offset:2px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action in a group.",
+      "html": "<button class=\"ds-button-primary\">Go</button>",
+      "css": ":host{--bg:#111317;--panel:#171a1f;--raised:#1f2329;--hover:#242931;--seam:#2a2f37;--seam-strong:#3b424c;--ink:#e4e7eb;--ink-soft:#9ba4ae;--ink-faint:#7f8893;--sea:#5fb0f0;--sea-fill:#1b3a55;--near:#e2b04b;--near-tint:#2e2616;--flood:#f26b5f;--flood-tint:#351b19;--ok:#5cc28f;--focus:#5fb0f0;--radius:6px} .ds-button-primary{min-height:32px;padding:0 14px;border:1px solid #5fb0f0;border-radius:6px;background:#5fb0f0;color:#071a2b;font:600 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;cursor:pointer;transition:background-color 150ms ease-out} .ds-button-primary:hover{background:#86c4f4;border-color:#86c4f4} .ds-button-primary:active{background:#5fb0f0} .ds-button-primary:focus-visible{outline:2px solid #5fb0f0;outline-offset:2px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Search and station-id fields, recessed into the ground.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search gauges\">",
+      "css": ":host{--bg:#111317;--panel:#171a1f;--raised:#1f2329;--hover:#242931;--seam:#2a2f37;--seam-strong:#3b424c;--ink:#e4e7eb;--ink-soft:#9ba4ae;--ink-faint:#7f8893;--sea:#5fb0f0;--sea-fill:#1b3a55;--near:#e2b04b;--near-tint:#2e2616;--flood:#f26b5f;--flood-tint:#351b19;--ok:#5cc28f;--focus:#5fb0f0;--radius:6px} .ds-input{min-height:32px;padding:0 10px;border:1px solid #3b424c;border-radius:6px;background:#111317;color:#e4e7eb;font:400 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif} .ds-input::placeholder{color:#7f8893} .ds-input:hover{border-color:#4a525d} .ds-input:focus-visible{outline:2px solid #5fb0f0;outline-offset:2px}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "description": "Units switch.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-opt is-on\">ft</button><button class=\"ds-seg-opt\">m</button></div>",
+      "css": ":host{--bg:#111317;--panel:#171a1f;--raised:#1f2329;--hover:#242931;--seam:#2a2f37;--seam-strong:#3b424c;--ink:#e4e7eb;--ink-soft:#9ba4ae;--ink-faint:#7f8893;--sea:#5fb0f0;--sea-fill:#1b3a55;--near:#e2b04b;--near-tint:#2e2616;--flood:#f26b5f;--flood-tint:#351b19;--ok:#5cc28f;--focus:#5fb0f0;--radius:6px} .ds-seg{display:inline-flex;padding:2px;border:1px solid #3b424c;border-radius:6px;background:#111317} .ds-seg-opt{padding:3px 12px;border:0;border-radius:4px;background:none;color:#9ba4ae;font:400 13px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;cursor:pointer} .ds-seg-opt:hover{color:#e4e7eb} .ds-seg-opt:active{color:#e4e7eb} .ds-seg-opt:focus-visible{outline:2px solid #5fb0f0;outline-offset:1px} .ds-seg-opt.is-on{background:#1f2329;color:#e4e7eb;box-shadow:inset 0 0 0 1px #3b424c}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab-selected",
+      "description": "Section tabs under the forecast.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab is-on\">Tides</button><button class=\"ds-tab\">History</button><button class=\"ds-tab\">Map</button><button class=\"ds-tab\">Accuracy</button></div>",
+      "css": ":host{--bg:#111317;--panel:#171a1f;--raised:#1f2329;--hover:#242931;--seam:#2a2f37;--seam-strong:#3b424c;--ink:#e4e7eb;--ink-soft:#9ba4ae;--ink-faint:#7f8893;--sea:#5fb0f0;--sea-fill:#1b3a55;--near:#e2b04b;--near-tint:#2e2616;--flood:#f26b5f;--flood-tint:#351b19;--ok:#5cc28f;--focus:#5fb0f0;--radius:6px} .ds-tabs{display:flex;gap:4px;border-bottom:1px solid #2a2f37;background:#111317} .ds-tab{margin-bottom:-1px;padding:8px 14px;border:1px solid transparent;border-bottom:0;background:none;color:#9ba4ae;font:500 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;cursor:pointer} .ds-tab:hover{color:#e4e7eb} .ds-tab:active{color:#e4e7eb} .ds-tab:focus-visible{outline:2px solid #5fb0f0;outline-offset:2px} .ds-tab.is-on{border-color:#2a2f37;background:#111317;color:#e4e7eb}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Framed region with a 44px head.",
+      "html": "<section class=\"ds-panel\"><header class=\"ds-panel-head\"><h3>Next 3 days</h3></header><p class=\"ds-panel-body\">Chart and table sit here.</p></section>",
+      "css": ":host{--bg:#111317;--panel:#171a1f;--raised:#1f2329;--hover:#242931;--seam:#2a2f37;--seam-strong:#3b424c;--ink:#e4e7eb;--ink-soft:#9ba4ae;--ink-faint:#7f8893;--sea:#5fb0f0;--sea-fill:#1b3a55;--near:#e2b04b;--near-tint:#2e2616;--flood:#f26b5f;--flood-tint:#351b19;--ok:#5cc28f;--focus:#5fb0f0;--radius:6px} .ds-panel{border:1px solid #2a2f37;border-radius:6px;background:#171a1f;color:#e4e7eb;font:400 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif} .ds-panel-head{display:flex;align-items:center;min-height:44px;padding:6px 12px 6px 16px;border-bottom:1px solid #2a2f37} .ds-panel-head h3{margin:0;font-size:14px;font-weight:600} .ds-panel-body{margin:0;padding:12px 16px;color:#9ba4ae;font-size:13px}"
+    },
+    {
+      "name": "Verdict Strip",
+      "kind": "custom",
+      "refersTo": "verdict",
+      "description": "Signature: the flood answer, tinted by state.",
+      "html": "<div class=\"ds-verdict ds-verdict--near\"><div class=\"ds-verdict-head\">Near flood stage Tuesday evening</div><div class=\"ds-verdict-body\">High tide plus <span class=\"ds-num\">0.4 ft</span> anomaly reaches within <span class=\"ds-num\">0.2 ft</span>.</div></div>",
+      "css": ":host{--bg:#111317;--panel:#171a1f;--raised:#1f2329;--hover:#242931;--seam:#2a2f37;--seam-strong:#3b424c;--ink:#e4e7eb;--ink-soft:#9ba4ae;--ink-faint:#7f8893;--sea:#5fb0f0;--sea-fill:#1b3a55;--near:#e2b04b;--near-tint:#2e2616;--flood:#f26b5f;--flood-tint:#351b19;--ok:#5cc28f;--focus:#5fb0f0;--radius:6px} .ds-verdict{display:grid;gap:2px;padding:12px 16px;background:#1f2329;color:#e4e7eb;font:400 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif} .ds-verdict--near{background:#2e2616} .ds-verdict-head{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600} .ds-verdict-head::before{content:'';flex:none;width:10px;height:10px;border-radius:50%;background:#5cc28f} .ds-verdict--near .ds-verdict-head::before{background:#e2b04b} .ds-verdict-body{padding-left:20px;color:#9ba4ae;font-size:13px} .ds-num{font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-variant-numeric:tabular-nums;color:#e4e7eb}"
+    },
+    {
+      "name": "Data Table",
+      "kind": "custom",
+      "description": "Tabular figures, sticky label heads, sea-fill selection.",
+      "html": "<table class=\"ds-data\"><thead><tr><th>Day</th><th class=\"ds-r\">Total</th></tr></thead><tbody><tr><td>Tue</td><td class=\"ds-r ds-num\">2.31</td></tr><tr class=\"is-sel\"><td>Wed</td><td class=\"ds-r ds-num\">2.48</td></tr></tbody></table>",
+      "css": ":host{--bg:#111317;--panel:#171a1f;--raised:#1f2329;--hover:#242931;--seam:#2a2f37;--seam-strong:#3b424c;--ink:#e4e7eb;--ink-soft:#9ba4ae;--ink-faint:#7f8893;--sea:#5fb0f0;--sea-fill:#1b3a55;--near:#e2b04b;--near-tint:#2e2616;--flood:#f26b5f;--flood-tint:#351b19;--ok:#5cc28f;--focus:#5fb0f0;--radius:6px} .ds-data{border-collapse:collapse;width:100%;background:#171a1f;color:#e4e7eb;font:400 13px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif} .ds-data th,.ds-data td{padding:6px 10px;border-bottom:1px solid #2a2f37;text-align:left} .ds-data thead th{color:#9ba4ae;font-size:12px;font-weight:500} .ds-data tbody tr:hover{background:#242931} .ds-data tr.is-sel td{background:#1b3a55} .ds-r{text-align:right!important} .ds-num{font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Gauge Console",
+    "overview": "A working console for one gauge at a time, in the dark-first developer-console canon: a graphite shell, a fixed top bar, a 300px gauge list on the left and a scrolling main column on the right. Nothing is read before the answer; the flood verdict and the 72-hour outlook sit in the first viewport and everything else lives behind tabs.\n\nStructure comes from flat graphite planes split by 1px seams and a single step of lightness, never from shadows or decoration. Colour carries meaning only: one water blue for the forecast and selection, amber and red for flood state, green for \"ready\" and \"no flood\". Every number is monospaced with tabular figures so columns line up and values can be compared at a glance.\n\nIt replaced an earlier nautical-chart look; paper textures, chart ornament and scroll-through explainer sections are not part of this world.",
+    "keyCharacteristics": [
+      "Graphite ground, panels on one elevation step, 1px seams.",
+      "One accent (sea blue); state colours reserved for flood state.",
+      "System sans for interface text, tabular monospace for every figure.",
+      "Dense, small type (12 to 20px); no display tier.",
+      "Status shown with small filled dots, not icons."
+    ],
+    "rules": [
+      {
+        "name": "The State Colour Rule",
+        "body": "Amber and red mean flood state and nothing else; the verdict strip is the one place a state colour fills an area (plus flood rows in the outlook table).",
+        "section": "colors"
+      },
+      {
+        "name": "The One Water Rule",
+        "body": "Sea blue is the only accent; it marks the forecast and the current selection, never decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Seam Rule",
+        "body": "Separate regions with a 1px seam (#2a2f37), never with a shadow or a gap of colour.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** set every number in the monospace stack with `font-variant-numeric: tabular-nums`.",
+      "**Do** read chart colours from CSS custom properties (`--surface`, `--rule`, `--ink`, `--ink-soft`, `--sea`, `--official`) so canvas charts follow the tokens.",
+      "**Do** separate regions with 1px seams (#2a2f37) and one lightness step.",
+      "**Do** keep labels sentence case at 12px weight 500.",
+      "**Do** show status with small filled dots in the state colours."
+    ],
+    "donts": [
+      "**Don't** use amber (#e2b04b) or red (#f26b5f) for anything but flood state, loading and errors.",
+      "**Don't** add shadows to layout surfaces; the tooltip is the only lifted element.",
+      "**Don't** add a second accent beside sea blue.",
+      "**Don't** put uppercase tracked eyebrows or kickers above headings.",
+      "**Don't** bring back the nautical-chart ornament or long explainer text before the answer."
+    ]
+  }
+}

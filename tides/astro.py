@@ -201,12 +201,13 @@ def mid_year(hours: np.ndarray) -> np.ndarray:
     return 0.5 * (a + b)
 
 
-def equilibrium(names: Sequence[str], hours, nodal: str = "yearly") -> tuple[np.ndarray, np.ndarray]:
+def equilibrium(names: Sequence[str], hours, nodal: str = "yearly", reference: float | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Return (V + u in degrees, f), each shaped (len(hours), len(names)).
 
     ``nodal="yearly"`` holds f and u at their mid-year values for each calendar year,
     which is how NOAA's official predictions are made. ``"continuous"`` evaluates them
-    at every instant. The two differ by a few millimetres.
+    at every instant. The two differ by a few millimetres. ``"fixed"`` freezes them at
+    ``reference`` (hours); ``"none"`` sets f = 1 and u = 0, the cycle's average.
     """
     hours = np.atleast_1d(np.asarray(hours, dtype=np.float64))
     angles = longitudes(hours)
@@ -214,11 +215,18 @@ def equilibrium(names: Sequence[str], hours, nodal: str = "yearly") -> tuple[np.
         mids, index = np.unique(mid_year(hours), return_inverse=True)
         at_mid = longitudes(mids)
         node_n, node_p = np.radians(at_mid["N"])[index], np.radians(at_mid["p"])[index]
+    elif nodal == "none":
+        node_n = node_p = None  # f = 1 and u = 0: the cycle's average
+    elif nodal == "fixed":
+        # f and u frozen at one moment: removes the 18.6-year cycle entirely
+        at_ref = longitudes(np.array([reference], dtype=np.float64))
+        node_n = np.full(len(hours), np.radians(at_ref["N"][0]))
+        node_p = np.full(len(hours), np.radians(at_ref["p"][0]))
     elif nodal == "continuous":
         node_n, node_p = np.radians(angles["N"]), np.radians(angles["p"])
     else:
-        raise ValueError(f"nodal must be 'yearly' or 'continuous', not {nodal!r}")
-    geometry = _node_geometry(node_n, node_p)
+        raise ValueError(f"nodal must be 'yearly', 'continuous' or 'fixed', or 'none', not {nodal!r}")
+    geometry = _node_geometry(node_n, node_p) if node_n is not None else None
     base_cache: dict[str, tuple[np.ndarray, np.ndarray]] = {}
 
     vu = np.empty((len(hours), len(names)))
@@ -227,7 +235,7 @@ def equilibrium(names: Sequence[str], hours, nodal: str = "yearly") -> tuple[np.
         c = CONSTITUENTS[name]
         v = c.offset + sum(k * angles[a] for k, a in zip(c.coefficients, ("T", "s", "h", "p", "p1")))
         u = np.zeros_like(hours)
-        for base, power in c.nodal:
+        for base, power in (c.nodal if geometry is not None else ()):
             if base not in base_cache:
                 base_cache[base] = _base_nodal(base, geometry)
             bf, bu = base_cache[base]

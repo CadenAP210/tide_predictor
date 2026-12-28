@@ -79,3 +79,24 @@ def test_nowcast_measures_the_recent_anomaly(loaded):
     heights = [tide["height"][round(i / step)] + 0.12 for i in range(24)]
     out = call("nowcast", hours=t, heights=heights, wind=None)
     assert out["anomaly"] == pytest.approx(0.12, abs=0.01)
+
+
+def test_forecast_outlook_adds_surge_and_recent_bias(loaded):
+    from tides.surge_ml import rich_features
+
+    start = 473352.0 + 24 * 200
+    hours = start - 14 * 24 + __import__("numpy").arange(18 * 24, dtype=float)
+    n = len(hours)
+    weather = {"hours": hours.tolist(), "speed": [0.0] * n, "direction": [0.0] * n, "pressure": [1013.25] * n}
+    k = rich_features(hours[:2], [0, 0], [0, 0], [1013.25, 1013.25]).shape[1]
+    coefficients = [0.05] + [0.0] * (k - 1)  # a flat 5 cm surge
+    model_heights = call("curve", start=start - 48, hours=48, components=0)
+    gauge_t = [start - 48 + i for i in range(48)]
+    # the gauge ran 10 cm above tide + modelled surge over the last day
+    tide = bridge.STATE["model"].predict(__import__("numpy").array(gauge_t))
+    gauge = {"hours": gauge_t, "heights": (tide + 0.05 + 0.10).tolist()}
+    out = call("forecast_outlook", start=start, hours=72, weather=weather, coefficients=coefficients, gauge=gauge)
+    assert out["bias"] == pytest.approx(0.10, abs=1e-6)
+    h = out["highs"][0]
+    assert h["height"] == pytest.approx(h["tide"] + 0.05 + 0.10, abs=1e-4)
+    assert model_heights["extrema"]
